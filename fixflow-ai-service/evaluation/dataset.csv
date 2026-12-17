@@ -1,0 +1,151 @@
+id,description,location,category,priority
+1,"Wi-Fi keeps disconnecting every few minutes in the study area.",Library Level 2,IT,MEDIUM
+2,"The projector shows no image, only a blue screen, and the lecture starts in an hour.",Lecture Hall A,IT,HIGH
+3,"Printer in the staff room is out of toner.",Staff Room,IT,LOW
+4,"Whole building has no internet. Online exams are scheduled for today.",Main Building,IT,HIGH
+5,"One computer in the lab has a sticky spacebar.",Computer Lab 3,IT,LOW
+6,"Cannot log in to the lab computers, says domain server unavailable for everyone.",Computer Lab 1,IT,HIGH
+7,"The smart board pen is not responding to touch.",Room 204,IT,LOW
+8,"Network switch in the server cupboard is beeping and shows an orange light.",Server Cupboard B,IT,MEDIUM
+9,"Monitor flickers on and off at reception desk.",Reception,IT,MEDIUM
+10,"Email is not syncing on the shared office laptop.",Admin Office,IT,MEDIUM
+11,"Video conference camera in the meeting room is not detected.",Meeting Room 2,IT,MEDIUM
+12,"Mouse missing from computer 14.",Computer Lab 2,IT,LOW
+13,"Card reader at the library entrance gate is offline so students cannot borrow books.",Library Entrance,IT,HIGH
+14,"Software license expired on the design lab computers, students cannot open the program.",Design Lab,IT,MEDIUM
+15,"The digital notice screen in the lobby is frozen on an old message.",Lobby,IT,LOW
+16,"Wi-Fi signal is weak near the back corner of the cafeteria.",Cafeteria,IT,LOW
+17,"Ransomware warning popped up on the finance computer and files have strange names.",Finance Office,IT,CRITICAL
+18,"Speakers in the auditorium produce static noise through the sound system.",Auditorium,IT,MEDIUM
+19,"Keyboard keys are faded on the reception PC.",Reception,IT,LOW
+20,"Phones are not ringing in the help desk, VoIP system appears down.",Help Desk,IT,HIGH
+21,"Laptop charger cable is frayed at the IT loan desk, no sparks noticed.",IT Loan Desk,IT,MEDIUM
+22,"Student portal page loads very slowly from the lab computers.",Computer Lab 4,IT,MEDIUM
+23,"Scanner not saving documents to the shared folder.",Library Office,IT,LOW
+24,"Security camera feed for the car park shows black screen on the monitor.",Security Office,IT,HIGH
+25,"Need the projector remote batteries replaced.",Room 110,IT,LOW
+26,"Tap in the kitchen is dripping slowly.",Staff Kitchen,PLUMBING,LOW
+27,"Toilet is blocked and overflowing onto the floor.",Ground Floor Restroom,PLUMBING,HIGH
+28,"No hot water in the showers of the sports block.",Sports Block,PLUMBING,MEDIUM
+29,"Burst pipe in the ceiling, water pouring into the corridor.",Corridor C,PLUMBING,HIGH
+30,"Sink drains very slowly in the chemistry lab.",Chemistry Lab,PLUMBING,LOW
+31,"Leaking faucet in the second floor washroom.",Second Floor Washroom,PLUMBING,LOW
+32,"Water fountain near the gym is not working.",Gym,PLUMBING,LOW
+33,"Strong sewage smell coming from the floor drain.",Basement Restroom,PLUMBING,MEDIUM
+34,"Urinal keeps flushing continuously and wasting water.",Men's Restroom Block B,PLUMBING,MEDIUM
+35,"Water pressure is very low in all taps on the third floor.",Third Floor,PLUMBING,MEDIUM
+36,"Small puddle under the dishwasher.",Cafeteria Kitchen,PLUMBING,LOW
+37,"Water leaking through the ceiling onto the electrical panel and outlets are sparking.",Plant Room,ELECTRICAL,CRITICAL
+38,"Toilet cistern does not refill after flushing.",Staff Restroom,PLUMBING,LOW
+39,"Main water supply cut off, no water in the whole building.",Main Building,PLUMBING,HIGH
+40,"Outdoor hose tap is broken and leaking onto the path.",Garden,PLUMBING,LOW
+41,"Rust colored water comes out of the kitchen tap.",Staff Kitchen,PLUMBING,MEDIUM
+42,"Shower head has fallen off the wall.",Dorm Bathroom 3,PLUMBING,LOW
+43,"Pipe under the sink is wet but there is no visible dripping now.",Room 105 Washroom,PLUMBING,LOW
+44,"Water heater is making loud banging noises.",Boiler Room,PLUMBING,MEDIUM
+45,"Drain in the car park is blocked and the area floods when it rains.",Car Park,PLUMBING,MEDIUM
+46,"All toilets on the ground floor are blocked during an event with hundreds of visitors.",Ground Floor,PLUMBING,HIGH
+47,"Hand washing sink has no water in the medical room.",Medical Room,PLUMBING,MEDIUM
+48,"Gurgling sound from the bathroom drain.",Dorm Bathroom 1,PLUMBING,LOW
+49,"Overflow pipe dripping from the roof tank.",Roof,PLUMBING,LOW
+50,"Bidet spray in the accessible toilet is broken.",Accessible Toilet,PLUMBING,LOW
+51,"Light bulb is out in the hallway.",Hallway 2,ELECTRICAL,LOW
+52,"Power outlet near the desk is not working.",Room 301,ELECTRICAL,LOW
+53,"Burning smell and smoke coming from the wall socket.",Room 215,ELECTRICAL,CRITICAL
+54,"Lights flicker in the classroom all day.",Room 118,ELECTRICAL,MEDIUM
+55,"Circuit breaker trips every time the kettle is used.",Staff Kitchen,ELECTRICAL,MEDIUM
+56,"Exposed live wires hanging from the ceiling after renovation.",Corridor D,ELECTRICAL,CRITICAL
+57,"Power cut to the entire east wing.",East Wing,ELECTRICAL,HIGH
+58,"Emergency exit sign light is not illuminated.",Stairwell 3,ELECTRICAL,HIGH
+59,"Ceiling fan makes a humming noise.",Room 220,ELECTRICAL,LOW
+60,"Socket cover is cracked but the socket still works.",Room 140,ELECTRICAL,MEDIUM
+61,"Street lights in the car park are off at night.",Car Park,ELECTRICAL,HIGH
+62,"Electric shock felt when touching the metal handrail near the generator.",Generator Area,ELECTRICAL,CRITICAL
+63,"The air conditioner will not turn on.",Server Room,ELECTRICAL,HIGH
+64,"Air conditioning in the classroom is too weak on hot days.",Room 202,ELECTRICAL,MEDIUM
+65,"Fluorescent tube buzzing in the library.",Library Level 1,ELECTRICAL,LOW
+66,"Extension cord is warm and the plastic looks melted.",Admin Office,ELECTRICAL,HIGH
+67,"Light switch is loose in the wall.",Room 112,ELECTRICAL,MEDIUM
+68,"Electric gate at the main entrance does not open.",Main Gate,ELECTRICAL,HIGH
+69,"Fridge in the staff room stopped working and food is spoiling.",Staff Room,ELECTRICAL,MEDIUM
+70,"Hand dryer in the restroom is not working.",First Floor Restroom,ELECTRICAL,LOW
+71,"Lift stopped between floors with people inside.",Lift 1,ELECTRICAL,CRITICAL
+72,"Microwave sparks when switched on.",Staff Kitchen,ELECTRICAL,HIGH
+73,"Outdoor lamp post leaning and its cover is missing, wires visible but no power to it.",Garden Path,ELECTRICAL,MEDIUM
+74,"Wall heater not working in the office.",Office 4,ELECTRICAL,MEDIUM
+75,"Spotlight on the stage is out.",Auditorium,ELECTRICAL,LOW
+76,"Chair leg is broken in the classroom.",Room 105,FURNITURE,LOW
+77,"Desk drawer is stuck and cannot open.",Office 2,FURNITURE,LOW
+78,"Bookshelf is leaning and could fall over onto students.",Library Level 2,FURNITURE,HIGH
+79,"Table surface is scratched.",Meeting Room 1,FURNITURE,LOW
+80,"Office chair wheels are broken.",Admin Office,FURNITURE,LOW
+81,"Classroom door handle came off.",Room 207,FURNITURE,MEDIUM
+82,"Window blind is stuck halfway down.",Room 301,FURNITURE,LOW
+83,"Sofa cushion is torn in the student lounge.",Student Lounge,FURNITURE,LOW
+84,"Cupboard door hinge is broken and the door hangs loose.",Staff Room,FURNITURE,MEDIUM
+85,"Several chairs in the lecture hall have broken backrests.",Lecture Hall B,FURNITURE,MEDIUM
+86,"Whiteboard has fallen off the wall mount.",Room 113,FURNITURE,MEDIUM
+87,"Locker door will not lock.",Locker Room,FURNITURE,LOW
+88,"Heavy wall cabinet is coming away from the wall above the desks.",Office 6,FURNITURE,HIGH
+89,"Bench in the garden has a loose plank.",Garden,FURNITURE,LOW
+90,"Bed frame is broken in the dorm room.",Dorm Room 12,FURNITURE,MEDIUM
+91,"Need more chairs for the meeting room.",Meeting Room 3,FURNITURE,LOW
+92,"Coat hook is missing in the staff room.",Staff Room,FURNITURE,LOW
+93,"Stool in the lab wobbles.",Biology Lab,FURNITURE,LOW
+94,"Notice board frame is cracked.",Corridor A,FURNITURE,LOW
+95,"Table in the cafeteria collapsed during lunch, nobody was hurt.",Cafeteria,FURNITURE,MEDIUM
+96,"Curtain rail fell down.",Dorm Room 4,FURNITURE,LOW
+97,"Filing cabinet drawers open by themselves and it tips forward.",Records Office,FURNITURE,HIGH
+98,"Reception desk counter top is loose.",Reception,FURNITURE,MEDIUM
+99,"Mirror is cracked in the restroom.",Second Floor Washroom,FURNITURE,LOW
+100,"Shelf bracket missing in the store room.",Store Room,FURNITURE,LOW
+101,"Fire alarm is going off and smoke is visible on the second floor.",Second Floor,SAFETY,CRITICAL
+102,"Fire extinguisher in the corridor is missing.",Corridor B,SAFETY,HIGH
+103,"Emergency exit door is blocked by boxes.",Stairwell 1,SAFETY,HIGH
+104,"Strong gas smell in the chemistry lab.",Chemistry Lab,SAFETY,CRITICAL
+105,"Slippery floor near the entrance after mopping, no warning sign.",Main Entrance,SAFETY,MEDIUM
+106,"Broken glass on the stairs.",Stairwell 2,SAFETY,HIGH
+107,"First aid kit is empty.",Sports Block,SAFETY,MEDIUM
+108,"Smoke detector is chirping, low battery.",Dorm Corridor,SAFETY,MEDIUM
+109,"Handrail on the staircase is loose.",Stairwell 3,SAFETY,HIGH
+110,"Chemical spill in the lab, students reporting dizziness.",Chemistry Lab,SAFETY,CRITICAL
+111,"Fire door does not close by itself.",Corridor E,SAFETY,MEDIUM
+112,"Trip hazard: carpet is lifting at the edge.",Library Level 1,SAFETY,MEDIUM
+113,"Stranger without ID badge wandering in the staff area.",Staff Area,SAFETY,HIGH
+114,"Asbestos warning label found on damaged ceiling board.",Old Block,SAFETY,HIGH
+115,"Fire drill test reminder: the alarm test is scheduled tomorrow, no problem found.",Main Building,SAFETY,LOW
+116,"Wasp nest near the playground entrance.",Playground,SAFETY,HIGH
+117,"Pothole in the walkway, someone twisted their ankle.",Walkway,SAFETY,HIGH
+118,"Security lock on the back door is broken and the door cannot be locked.",Back Entrance,SAFETY,HIGH
+119,"Eye wash station in the lab has no water.",Chemistry Lab,SAFETY,HIGH
+120,"Ice on the outdoor steps in the morning.",Front Steps,SAFETY,MEDIUM
+121,"There was a small smoke smell earlier but it is gone now and no fire was seen.",Room 210,SAFETY,MEDIUM
+122,"Someone collapsed in the gym and is not responding.",Gym,SAFETY,CRITICAL
+123,"Evacuation map missing from the wall.",Corridor F,SAFETY,LOW
+124,"Roof tiles falling near the entrance.",Main Entrance,SAFETY,HIGH
+125,"Carbon monoxide alarm sounding in the boiler room.",Boiler Room,SAFETY,CRITICAL
+126,"Something is wrong in the room.",Room 101,GENERAL,UNASSESSED
+127,"Please check the area.",Block C,GENERAL,UNASSESSED
+128,"Wall paint is peeling in the corridor.",Corridor A,GENERAL,LOW
+129,"Graffiti on the outside wall.",North Wall,GENERAL,LOW
+130,"Rubbish bins are overflowing.",Cafeteria,GENERAL,MEDIUM
+131,"Weird noise.",Basement,GENERAL,UNASSESSED
+132,"Pest problem, saw mice in the store room.",Store Room,GENERAL,MEDIUM
+133,"Door squeaks when opened.",Room 208,GENERAL,LOW
+134,"Grass needs cutting near the sports field.",Sports Field,GENERAL,LOW
+135,"Window is cracked but still closed.",Room 115,GENERAL,MEDIUM
+136,"Cockroaches seen in the cafeteria kitchen.",Cafeteria Kitchen,GENERAL,HIGH
+137,"Not working.",Room 202,GENERAL,UNASSESSED
+138,"Ceiling tile is stained.",Library Level 1,GENERAL,LOW
+139,"Room needs cleaning after the event.",Auditorium,GENERAL,LOW
+140,"Bad smell in the classroom, not sure where it comes from.",Room 119,GENERAL,UNASSESSED
+141,"Signage outside the building is faded.",Main Entrance,GENERAL,LOW
+142,"Mould growing on the bathroom ceiling.",Dorm Bathroom 2,GENERAL,MEDIUM
+143,"Need a new key for the store room.",Store Room,GENERAL,LOW
+144,"Help please.",Unknown,GENERAL,UNASSESSED
+145,"Bird got inside the library and is flying around.",Library Level 2,GENERAL,LOW
+146,"Window will not open and the room gets hot.",Room 303,GENERAL,MEDIUM
+147,"Room is too cold, not sure if heating or window.",Room 211,GENERAL,UNASSESSED
+148,"Fence panel is broken near the car park.",Car Park,GENERAL,MEDIUM
+149,"Floor tiles are cracked in the hallway.",Hallway 3,GENERAL,MEDIUM
+150,"Issue with the thing in the corner.",Room 108,GENERAL,UNASSESSED

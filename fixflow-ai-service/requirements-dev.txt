@@ -1,1 +1,2 @@
 -r requirements.txt
+scikit-learn==1.6.1

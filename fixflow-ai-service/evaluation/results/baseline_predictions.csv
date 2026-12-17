@@ -1,0 +1,31 @@
+id,description,true_category,pred_category,true_priority,pred_priority
+10,Email is not syncing on the shared office laptop.,IT,IT,MEDIUM,LOW
+146,Window will not open and the room gets hot.,GENERAL,GENERAL,MEDIUM,MEDIUM
+134,Grass needs cutting near the sports field.,GENERAL,GENERAL,LOW,LOW
+12,Mouse missing from computer 14.,IT,IT,LOW,MEDIUM
+85,Several chairs in the lecture hall have broken backrests.,FURNITURE,FURNITURE,MEDIUM,LOW
+26,Tap in the kitchen is dripping slowly.,PLUMBING,PLUMBING,LOW,LOW
+18,Speakers in the auditorium produce static noise through the sound system.,IT,ELECTRICAL,MEDIUM,LOW
+41,Rust colored water comes out of the kitchen tap.,PLUMBING,PLUMBING,MEDIUM,MEDIUM
+34,Urinal keeps flushing continuously and wasting water.,PLUMBING,PLUMBING,MEDIUM,MEDIUM
+56,Exposed live wires hanging from the ceiling after renovation.,ELECTRICAL,ELECTRICAL,CRITICAL,MEDIUM
+127,Please check the area.,GENERAL,GENERAL,UNASSESSED,UNASSESSED
+60,Socket cover is cracked but the socket still works.,ELECTRICAL,GENERAL,MEDIUM,MEDIUM
+39,"Main water supply cut off, no water in the whole building.",PLUMBING,PLUMBING,HIGH,MEDIUM
+145,Bird got inside the library and is flying around.,GENERAL,ELECTRICAL,LOW,LOW
+69,Fridge in the staff room stopped working and food is spoiling.,ELECTRICAL,GENERAL,MEDIUM,CRITICAL
+107,First aid kit is empty.,SAFETY,SAFETY,MEDIUM,HIGH
+32,Water fountain near the gym is not working.,PLUMBING,GENERAL,LOW,MEDIUM
+4,Whole building has no internet. Online exams are scheduled for today.,IT,GENERAL,HIGH,LOW
+112,Trip hazard: carpet is lifting at the edge.,SAFETY,ELECTRICAL,MEDIUM,HIGH
+64,Air conditioning in the classroom is too weak on hot days.,ELECTRICAL,ELECTRICAL,MEDIUM,LOW
+87,Locker door will not lock.,FURNITURE,SAFETY,LOW,MEDIUM
+102,Fire extinguisher in the corridor is missing.,SAFETY,SAFETY,HIGH,LOW
+140,"Bad smell in the classroom, not sure where it comes from.",GENERAL,FURNITURE,UNASSESSED,MEDIUM
+109,Handrail on the staircase is loose.,SAFETY,FURNITURE,HIGH,MEDIUM
+108,"Smoke detector is chirping, low battery.",SAFETY,IT,MEDIUM,MEDIUM
+2,"The projector shows no image, only a blue screen, and the lecture starts in an hour.",IT,IT,HIGH,LOW
+92,Coat hook is missing in the staff room.,FURNITURE,SAFETY,LOW,LOW
+100,Shelf bracket missing in the store room.,FURNITURE,GENERAL,LOW,LOW
+57,Power cut to the entire east wing.,ELECTRICAL,ELECTRICAL,HIGH,LOW
+97,Filing cabinet drawers open by themselves and it tips forward.,FURNITURE,FURNITURE,HIGH,LOW
