@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createIncident, listIncidents, statuses, updateStatus, listTechnicians } from './api'
 import type { Incident, Status, Technician } from './api'
-import Auth from './Auth'
+import ProtectedRoute from './ProtectedRoute'
+import type {Profile, Role} from './auth-context'
+import {useAuth} from './useAuth'
 import AssignmentForm from './AssignmentForm'
 import AnalysisPreview from './AnalysisPreview'
 import TicketAnalysis from './TicketAnalysis'
 import SimilarFixes from './SimilarFixes'
-import type { Profile } from './Auth'
 
 function ReportIssueForm({ onCreated }: { onCreated: (ticket: Incident) => void }) {
   const [description, setDescription] = useState('')
@@ -51,7 +52,31 @@ function TicketCard({ ticket, onUpdated, role, technicians }: { ticket: Incident
     {role === "TECHNICIAN" && <form className="status-form resolution-form" onSubmit={save}><label className="sr-only" htmlFor={`status-${ticket.id}`}>Status for INC-{ticket.id}</label><select id={`status-${ticket.id}`} value={status} disabled={saving} onChange={e => setStatus(e.target.value as Status)}>{Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>{status === 'RESOLVED' && <div className="resolution-inputs"><label htmlFor={`cause-${ticket.id}`}>Cause</label><textarea id={`cause-${ticket.id}`} required maxLength={1000} value={cause} disabled={saving} onChange={e=>setCause(e.target.value)} placeholder="What caused the issue? Use Unknown if not established."/><label htmlFor={`resolution-${ticket.id}`}>Resolution</label><textarea id={`resolution-${ticket.id}`} required maxLength={2000} value={resolution} disabled={saving} onChange={e=>setResolution(e.target.value)} placeholder="What was done, and how was the fix checked?"/></div>}<button className="secondary" disabled={saving || (status === ticket.status && (status !== 'RESOLVED' || (cause.trim() === (ticket.cause || '') && resolution.trim() === (ticket.resolution || ''))))}>{saving ? 'Saving...' : 'Save status'}</button></form>}{role === "ADMIN" && <AssignmentForm ticket={ticket} technicians={technicians} onUpdated={onUpdated}/>}<p className="feedback error" role="alert">{error}</p></article>
 }
 export default function App() {
-  return <Auth>{(user, logout) => <Dashboard key={user.email} user={user} logout={logout}/>}</Auth>
+  const {user, loading, logout} = useAuth()
+  const [path, setPath] = useState(window.location.pathname)
+  useEffect(() => {
+    function updatePath() { setPath(window.location.pathname) }
+    window.addEventListener('popstate', updatePath)
+    return () => window.removeEventListener('popstate', updatePath)
+  }, [])
+  useEffect(() => {
+    if (!loading && user && path === '/') {
+      const route = `/dashboard/${user.role.toLowerCase()}`
+      window.location.replace(route)
+    }
+  }, [loading, path, user])
+  if (loading) return <main className="empty" role="status">Checking your session...</main>
+  if (!user) return <ProtectedRoute allowedRoles={[]}>{null}</ProtectedRoute>
+  const routeRoles: Record<string, Role> = {
+    '/dashboard/user': 'USER',
+    '/dashboard/admin': 'ADMIN',
+    '/dashboard/technician': 'TECHNICIAN',
+  }
+  const allowedRole = routeRoles[path]
+  if (path === '/') return <main className="empty" role="status">Opening your workspace...</main>
+  return <ProtectedRoute allowedRoles={allowedRole ? [allowedRole] : []}>
+    <Dashboard key={user.email} user={user} logout={logout}/>
+  </ProtectedRoute>
 }
 function Dashboard({ user, logout }: { user: Profile; logout: () => Promise<void> }) {
   const [loggingOut, setLoggingOut] = useState(false)

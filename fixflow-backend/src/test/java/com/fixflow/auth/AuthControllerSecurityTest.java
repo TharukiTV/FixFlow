@@ -3,6 +3,8 @@ package com.fixflow.auth;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -48,6 +50,16 @@ class AuthControllerSecurityTest {
             .andExpect(jsonPath("$.displayName").value("Test User"))
             .andExpect(jsonPath("$.email").value("user@example.com"))
             .andExpect(jsonPath("$.roles[0]").value("USER"));
+    }
+
+    @Test
+    void allowsCredentialedCorsFromConfiguredFrontend() throws Exception {
+        mockMvc.perform(options("/api/auth/me")
+                .header("Origin", "http://localhost:5173")
+                .header("Access-Control-Request-Method", "POST"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"))
+            .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
     }
 
     @TestConfiguration

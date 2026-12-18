@@ -2,7 +2,7 @@ import {test, expect} from '@playwright/test'
 for (const role of ['ADMIN','TECHNICIAN']) {
   test(`${role} workspace actions`, async ({page}) => {
     let ticket={id:1, description:'Repair lab projector',location:'Lab 2',status:'OPEN',createdAt:'2026-09-12T05:00:00Z',assignedTechnician:role==='TECHNICIAN'?'tech@example.test':null}
-    await page.route('**/api/auth/me',route=>route.fulfill({json:{email:'team@example.test',name:'Team member',role}}))
+    await page.route('**/api/auth/me',route=>route.fulfill({json:{id:'subject-1',displayName:'Team member',email:'team@example.test',roles:[role],name:'Team member',role}}))
     await page.route('**/api/auth/csrf',route=>route.fulfill({json:{headerName:'X-CSRF-TOKEN',token:'test'}}))
     await page.route('**/api/incidents**',route=>{
       if(route.request().url().endsWith('/technicians')) return route.fulfill({json:[{email:'tech@example.test',name:'Sam Technician',role:'TECHNICIAN'}]})
@@ -14,6 +14,7 @@ for (const role of ['ADMIN','TECHNICIAN']) {
       return route.fulfill({json:[ticket]})
     })
     await page.goto('/')
+    await expect(page).toHaveURL(new RegExp(`/dashboard/${role.toLowerCase()}$`))
     const card=page.getByRole('article')
     await expect(page.getByRole('button',{name:'Submit issue'})).toHaveCount(0)
     if(role==='ADMIN') {

@@ -6,8 +6,8 @@
 
 ## Before presenting
 
-- Start the services using the [README](README.md#start-on-this-computer) and open http://127.0.0.1:5173.
-- Have a registered user, an admin, and a technician account ready. Registrations create users; the local role setup command promotes existing accounts.
+- Start the services using the [README](README.md#run-locally) and open http://localhost:5173.
+- Have the Choreo Identity test users `fixflow.user`, `fixflow.admin`, and `fixflow.technician` ready, with their corresponding FixFlow roles assigned.
 - Prepare a resolved ticket assigned to your demo technician: “Projector has no signal”, cause “Loose HDMI cable”, resolution “Reconnected the cable and verified the picture.” Use these as fictional demo notes only.
 - Have an open projector ticket ready if you want to avoid waiting for an AI request during the presentation.
 - Use separate browser profiles/private windows or sign out between roles. Tabs in the same browser profile share the login session.
@@ -78,9 +78,9 @@ For one example, explain: “Submitting a report sends an HTTP request from Reac
 
 **Is the similar-fixes feature AI?** No. It matches English word stems in descriptions using PostgreSQL. It does not understand meaning like a language model or search all technicians' records.
 
-**How are passwords handled?** Account passwords are hashed with bcrypt. Login uses a server session with an HttpOnly cookie, and write requests use CSRF protection. The frontend does not contain the database password or Gemini key.
+**How does sign-in work?** Choreo Identity authenticates the user with OIDC. Spring Boot keeps the login in a server-side session with an HttpOnly cookie, and write requests use CSRF protection. The frontend does not contain the client secret, database password, or Gemini key.
 
-**What are the limitations?** This is a local learning application. It has no password reset, email verification, or login rate limiting. Reviews and resolution notes keep the latest values rather than a full audit history. Gemini availability depends on the provider and quota. It has not been prepared for public deployment.
+**What are the limitations?** This is a local learning application. Role storage supports one role per local account, provider-side logout is not configured, and login rate limiting is delegated to the identity provider. Reviews and resolution notes keep the latest values rather than a full audit history. Gemini availability depends on the provider and quota. It has not been prepared for public deployment.
 
 **What could come next?** A complete ticket activity history, notifications, or a deliberately designed shared repair knowledge base with appropriate access controls. Describe these as future work, not existing features.
 

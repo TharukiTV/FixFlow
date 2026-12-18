@@ -13,6 +13,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import java.util.List;
 
 @Configuration
 public class SecurityConfig {
@@ -20,9 +24,24 @@ public class SecurityConfig {
     PasswordEncoder passwordEncoder() { return PasswordEncoderFactories.createDelegatingPasswordEncoder(); }
 
     @Bean
+    CorsConfigurationSource corsConfigurationSource(
+            @Value("${fixflow.auth.frontend-url:http://localhost:5173}") String frontendUrl) {
+        var cors = new CorsConfiguration();
+        cors.setAllowedOrigins(List.of(frontendUrl));
+        cors.setAllowedMethods(List.of("GET", "POST", "PATCH", "OPTIONS"));
+        cors.setAllowedHeaders(List.of("Content-Type", "X-CSRF-TOKEN"));
+        cors.setAllowCredentials(true);
+        cors.setMaxAge(3600L);
+        var source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", cors);
+        return source;
+    }
+
+    @Bean
     SecurityFilterChain security(HttpSecurity http, AsgardeoOidcUserService oidcUserService,
                                  @Value("${fixflow.auth.frontend-url:http://localhost:5173}") String frontendUrl) throws Exception {
         return http
+            .cors(Customizer.withDefaults())
             .csrf(Customizer.withDefaults())
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()

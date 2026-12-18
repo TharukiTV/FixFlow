@@ -85,7 +85,7 @@ cd fixflow-backend
 .\start.ps1
 ```
 
-Enter the PostgreSQL password at the masked prompt. Wait for `Started FixFlowApplication`. The backend listens at **http://127.0.0.1:8080**.
+Enter the PostgreSQL password at the masked prompt. Wait for `Started FixFlowApplication`. The backend listens at **http://localhost:8080**. Spring Boot also loads local identity-provider values from `fixflow-backend/.env`.
 
 ### 4. Start the React frontend
 
@@ -97,7 +97,7 @@ npm.cmd ci --cache ../.npm-cache
 npm.cmd run dev
 ```
 
-Open **http://127.0.0.1:5173** to use FixFlow.
+Open **http://localhost:5173** to use FixFlow.
 
 ### 5. Start the optional AI service
 
@@ -114,20 +114,13 @@ Enter a Gemini API key at the masked prompt. The service listens at **http://127
 
 Keep each service terminal open. Do not start a second copy on the same port. If AI is unavailable, ticket submission may wait for the bounded analysis request before saving without a suggestion. Restarting Spring Boot clears login sessions but preserves database records.
 
-### 6. Set up role accounts
+### 6. Configure identity and test accounts
 
-Register accounts through the frontend. Every new account starts with the USER role. To promote existing accounts, run these commands in `fixflow-backend`, replacing the example emails:
-
-```powershell
-.\set-role.ps1 -Email 'admin@example.com' -Role ADMIN
-.\set-role.ps1 -Email 'tech@example.com' -Role TECHNICIAN
-```
-
-The role script expects PostgreSQL 18 at its standard Windows installation path; adjust `psqlPath` in the script if installed elsewhere. It prompts for the PostgreSQL password. `UPDATE 1` means an account was updated. Refresh the frontend after changing roles. See the [learning guide](LEARNING_GUIDE.md) for the pgAdmin alternative and setup troubleshooting.
+Follow [Authentication with Choreo Identity (Asgardeo)](#authentication-with-choreo-identity-asgardeo) to configure sign-in and create the USER, ADMIN, and TECHNICIAN test accounts.
 
 ## Configuration
 
-Set environment variables in the terminal that starts the relevant service. The startup scripts prompt for secrets; the app does not automatically load a `.env` file.
+Spring Boot loads `fixflow-backend/.env` when present. The startup scripts prompt for the database password and Gemini key; never put those secrets in source files.
 
 | Variable | Service | Purpose |
 | --- | --- | --- |
@@ -135,11 +128,44 @@ Set environment variables in the terminal that starts the relevant service. The 
 | `DB_USERNAME` | Spring Boot | Database user; defaults to `postgres` |
 | `DB_PASSWORD` | Spring Boot | Database password supplied by the startup prompt |
 | `AI_SERVICE_URL` | Spring Boot | Python address; defaults to `http://127.0.0.1:8000` |
+| `IDP_ISSUER_URI` | Spring Boot | Choreo Identity OIDC issuer |
+| `IDP_CLIENT_ID` | Spring Boot | Confidential OIDC client ID |
+| `IDP_CLIENT_SECRET` | Spring Boot | Confidential OIDC client secret, stored only in ignored `.env` |
+| `FRONTEND_URL` | Spring Boot | Frontend origin for redirects and credentialed CORS |
+| `IDP_ROLE_CLAIM` | Spring Boot | OIDC role claim name; defaults to `roles` |
 | `GEMINI_API_KEY` | Python | Gemini credential supplied by the startup prompt |
 | `GEMINI_MODEL` | Python | Model override; choose one available to your API project |
 | `AI_MODE` | Python | Defaults to `gemini`; `demo` produces labelled sample classifications and disables Gemini ranking |
 
 Never commit real passwords or API keys. Local dependencies, database files, environment files, and build output are excluded by `.gitignore`.
+
+## Authentication with Choreo Identity (Asgardeo)
+
+FixFlow uses OpenID Connect authorization-code login through Choreo Identity. Spring Security validates the provider response and keeps the authenticated user in a server-side session; the browser receives an HttpOnly session cookie. React loads `/api/auth/me` with credentials and sends a CSRF token from `/api/auth/csrf` with write requests. The Vite `/api` proxy keeps local API calls convenient, and the backend also allows credentialed CORS from the configured frontend origin.
+
+The `roles` claim maps `fixflow-user`, `fixflow-admin`, and `fixflow-technician` to the local USER, ADMIN, and TECHNICIAN roles. If more than one recognized role is present, the backend chooses ADMIN, then TECHNICIAN, then USER because the current user table stores one role. Unknown or missing roles do not grant access. The backend refreshes that local role on each login and still enforces role and record access on every protected API request; hiding controls in React is only a usability measure.
+
+On first login, the OIDC `sub` is stored as the external subject. Existing email-keyed users and their ticket references are linked only when the provider asserts `email_verified=true` and the email matches. An unverified email collision is denied. The schema migration adds a nullable unique external-subject column and makes `password_hash` nullable without changing existing email keys or ticket relationships.
+
+### Provider console setup
+
+1. Register a confidential OpenID Connect web application in Choreo Identity.
+2. Set its redirect URI to `http://localhost:8080/login/oauth2/code/asgardeo`.
+3. Enable the authorization-code grant and `client_secret_basic` authentication. Configure the `openid`, `profile`, `email`, and `roles` scopes and emit the role claim under `roles`.
+4. Create the provider roles `fixflow-user`, `fixflow-admin`, and `fixflow-technician`. Assign each test user exactly one of those roles.
+5. Copy `fixflow-backend/.env.example` to `fixflow-backend/.env` if the local file does not exist. Fill in the client values locally; do not commit `.env` or paste the client secret into chat.
+
+Example local configuration (placeholders only):
+
+```dotenv
+IDP_ISSUER_URI=https://your-tenant.example
+IDP_CLIENT_ID=your-client-id
+IDP_CLIENT_SECRET=your-client-secret
+FRONTEND_URL=http://localhost:5173
+IDP_ROLE_CLAIM=roles
+```
+
+Restart Spring Boot after changing the file. Start Vite and open `http://localhost:5173`; sign-in redirects through the backend at `http://localhost:8080`. Use `fixflow.user` to check the user report workspace, `fixflow.admin` to check review and assignment controls, and `fixflow.technician` to check assigned-ticket updates. Local logout clears the Spring session and returns to the frontend. The session cookie remains HttpOnly and SameSite=Lax for local OIDC navigation.
 
 ## How the AI features work
 
@@ -191,6 +217,6 @@ Backend smoke scripts under `fixflow-backend/tests` require the separately confi
 
 ## Scope and future work
 
-FixFlow is a local portfolio application, not a production deployment. It uses session authentication, bcrypt password hashing, CSRF protection, and backend access checks. Password reset, email verification, login rate limiting, notifications, and a complete ticket audit history are not implemented.
+FixFlow is a local portfolio application, not a production deployment. It uses OIDC-backed session authentication, CSRF protection, and backend access checks. Provider-side logout, notifications, and a complete ticket audit history are not implemented.
 
 Potential next steps include a full activity history, deployment hardening, and an explicitly permissioned shared repair knowledge base. Current technician searches remain limited to their assigned records.

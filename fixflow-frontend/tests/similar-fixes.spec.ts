@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 test('technician can inspect past fixes, empty results, and retry errors', async ({ page }) => {
-  await page.route('**/api/auth/me', route => route.fulfill({ json: { email: 'tech@example.test', name: 'Tech', role: 'TECHNICIAN' } }))
+  await page.route('**/api/auth/me', route => route.fulfill({ json: { id:'subject-1', displayName:'Tech', email:'tech@example.test', roles:['TECHNICIAN'], name:'Tech', role:'TECHNICIAN' } }))
   let attempt = 0
   await page.route('**/api/incidents**', route => {
     if (route.request().url().endsWith('/similar-fixes')) {
@@ -26,7 +26,7 @@ test('technician can inspect past fixes, empty results, and retry errors', async
 
 
 test('Gemini explanations and explicit text fallback', async ({ page }) => {
-  await page.route('**/api/auth/me', route => route.fulfill({ json: { email: 'tech@example.test', name: 'Tech', role: 'TECHNICIAN' } }))
+  await page.route('**/api/auth/me', route => route.fulfill({ json: { id:'subject-1', displayName:'Tech', email:'tech@example.test', roles:['TECHNICIAN'], name:'Tech', role:'TECHNICIAN' } }))
   await page.route('**/api/auth/csrf', route => route.fulfill({ json: { headerName: 'X-CSRF-TOKEN', token: 'test' } }))
   let attempt = 0
   await page.route('**/api/incidents**', route => {

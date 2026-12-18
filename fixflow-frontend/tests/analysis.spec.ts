@@ -1,6 +1,6 @@
 import {test, expect} from '@playwright/test'
 test('sample preview, stale input, service failure, and ticket submission',async({page})=>{
-  await page.route('**/api/auth/me',route=>route.fulfill({json:{email:'test@example.test',name:'Test',role:'USER'}}))
+  await page.route('**/api/auth/me',route=>route.fulfill({json:{id:'subject-1',displayName:'Test',email:'test@example.test',roles:['USER'],name:'Test',role:'USER'}}))
   await page.route('**/api/auth/csrf',route=>route.fulfill({json:{headerName:'X-CSRF-TOKEN',token:'test'}}))
   await page.route('**/api/incidents',route=>route.fulfill({json:route.request().method()==='POST'?{id:1,...route.request().postDataJSON(),status:'OPEN',createdAt:'2026-09-12T00:00:00Z',assignedTechnician:null}:[]}))
   await page.route('**/api/analysis',route=>route.fulfill({json:{mode:'GEMINI',category:'IT',priority:'MEDIUM',summary:'Example IT report.',notice:'AI suggestion; requires review.'}}))

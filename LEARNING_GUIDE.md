@@ -15,6 +15,8 @@ Start with the [presentation and demo guide](DEMO.md) for a five-minute walkthro
 
 The browser calls Spring Boot through Vite's `/api` proxy. Spring Boot reads and writes PostgreSQL and calls Python for optional analysis. Python calls Google Gemini. Similar past fixes are PostgreSQL text matches, not AI-generated answers.
 
+**Current authentication uses Choreo Identity (Asgardeo) OIDC.** Some original Lesson 5 and Lesson 6 material below describes the earlier password-login version and is retained as historical learning context. For current setup, role assignment, and sign-in instructions, use the [README authentication guide](README.md#authentication-with-choreo-identity-asgardeo); do not use the legacy registration or local role-promotion steps.
+
 ## Start on this computer
 
 Open three terminals from the project root, one per service. Keep each terminal open:
@@ -37,7 +39,7 @@ cd fixflow-ai-service
 .\start.ps1
 ```
 
-Open http://127.0.0.1:5173. Python is optional for the manual ticket workflow; unavailable analysis can delay submission before the ticket is saved without a suggestion. Do not start a second copy of a running service. Backend restarts require signing in again; PostgreSQL retains saved records.
+Open http://localhost:5173. Python is optional for the manual ticket workflow; unavailable analysis can delay submission before the ticket is saved without a suggestion. Do not start a second copy of a running service. Backend restarts require signing in again; PostgreSQL retains saved records.
 
 These commands assume dependencies and the database have been set up on this computer. See the setup sections below for installation and account roles. Keep passwords and API keys out of source files and screenshots.
 
@@ -153,7 +155,7 @@ Reference: [Vite server proxy](https://vite.dev/config/server-options).
 
 ## Lesson 5: user accounts
 
-Restart the backend with Ctrl+C followed by `.\start.ps1` in fixflow-backend. Keep the React development server running and refresh http://127.0.0.1:5173.
+Restart the backend with Ctrl+C followed by `.\start.ps1` in fixflow-backend. Keep the React development server running and refresh http://localhost:5173.
 
 1. Select **New here? Create an account** and enter your name, email, and a password of at least 8 characters (maximum 72 UTF-8 bytes).
 2. After registration, sign in with that email and password.
@@ -167,22 +169,23 @@ Lesson 6 replaces owner status updates with technician permissions: users track 
 
 ### How login works
 
-- `auth/AccountService.java` stores account records and hashes passwords with bcrypt. Plain passwords are not saved.
-- `auth/SecurityConfig.java` requires authentication for ticket endpoints. Spring Security handles login, session rotation, and logout.
-- `auth/AuthController.java` handles registration, current-user lookup, and CSRF tokens.
+- `auth/AsgardeoOidcUserService.java` maps provider roles and links the OIDC subject to a local account.
+- `auth/SecurityConfig.java` requires authentication for ticket endpoints and configures OIDC login, credentialed CORS, CSRF, and local logout.
+- `auth/AuthController.java` returns the current-user profile and CSRF tokens.
 - `IncidentRepository.java` includes the signed-in user's email in every ticket query. The owner comes from the backend login session, not browser input.
-- `src/Auth.tsx` shows registration/login and clears the dashboard on logout or session expiration.
+- `src/AuthContext.tsx` loads the session profile and provides local sign-out.
+- `src/ProtectedRoute.tsx` shows role-specific workspaces and an unauthorized page for disallowed routes.
 - `src/api.ts` gets a CSRF token before writes. This protects cookie-authenticated requests from being submitted by another website.
 
-Login uses an HttpOnly session cookie, not a token stored in localStorage. Sessions expire after 30 minutes of inactivity and are cleared when the backend restarts. Accounts and tickets remain in PostgreSQL.
+OIDC login uses an HttpOnly session cookie, not a token stored in localStorage. Sessions expire after 30 minutes of inactivity and are cleared when the backend restarts. Accounts and tickets remain in PostgreSQL.
 The schema update adds app_users, a nullable owner_email foreign key, and an index without dropping existing records. CREATE TABLE/ADD COLUMN IF NOT EXISTS support this learning migration; future complex migrations should use a migration tool.
 
-Use HTTPS and secure cookies before public deployment. Password reset, email verification, and login rate limiting are not part of this local lesson.
+Use HTTPS and secure cookies before public deployment. Provider-side logout is not configured for local development.
 
 ### Verification
 
 `npm.cmd run test:e2e` in fixflow-frontend runs browser flows using mock responses (requires Microsoft Edge). `npm.cmd run build` and `npm.cmd run lint` check the frontend.
-`python tests/auth_smoke.py http://127.0.0.1:8081` in fixflow-backend checks real authentication and ticket ownership against a separately configured test backend/database. It creates test accounts and a ticket, so use an isolated test database.
+The legacy `tests/auth_smoke.py` and `tests/roles_smoke.py` scripts use the removed password-registration/login endpoints and are not compatible with current OIDC authentication. Use the provider-based manual checks in the [README authentication guide](README.md#authentication-with-choreo-identity-asgardeo). Keep any separate test database isolated.
 
 References: [Spring Security sessions](https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html), [CSRF protection](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html).
 

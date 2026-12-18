@@ -1,36 +1,63 @@
-import { test, expect } from '@playwright/test'
-test('register, sign in, retain session, sign out, and expire session', async ({page}) => {
+import {test, expect} from '@playwright/test'
+
+const userProfile = {
+  id: 'oidc-subject-1',
+  displayName: 'Test User',
+  email: 'test@example.test',
+  roles: ['USER'],
+  name: 'Test User',
+  role: 'USER',
+}
+
+test('OIDC sign in, retain session, local sign out, and expire session', async({page})=>{
   let signedIn = false
-  await page.route('**/api/auth/**', route => {
-    const path = new URL(route.request().url()).pathname
-    if (path.endsWith('/csrf')) return route.fulfill({json:{headerName:'X-CSRF-TOKEN', token:'test-token'}})
-    if (path.endsWith('/register')) return route.fulfill({status:201})
-    if (path.endsWith('/login')) { signedIn=true; return route.fulfill({status:204}) }
-    if (path.endsWith('/logout')) {signedIn=false; return route.fulfill({status:204})}
-    return route.fulfill(signedIn ? {json:{email:'test@example.test',name:'Test User',role:'USER'}} : {status:401})
+  let expireTickets = false
+  await page.route('**/api/auth/me', route =>
+    route.fulfill(signedIn ? {json:userProfile} : {status:401}))
+  await page.route('**/api/auth/csrf', route =>
+    route.fulfill({json:{headerName:'X-CSRF-TOKEN',token:'test-token'}}))
+  await page.route('**/api/auth/logout', route => {
+    signedIn = false
+    return route.fulfill({status:204})
   })
-  await page.route('**/api/incidents', route => route.fulfill({json:[]}))
+  await page.route('http://localhost:8080/oauth2/authorization/asgardeo', route => {
+    signedIn = true
+    return route.fulfill({status:302,headers:{location:'http://localhost:5173/'}})
+  })
+  await page.route('**/api/incidents**', route =>
+    route.fulfill(expireTickets ? {status:401} : {json:[]}))
+
   await page.goto('/')
-  await page.getByRole('button',{name:'New here? Create an account'}).click()
-  await page.getByLabel('Name',{exact:true}).fill('Test User')
-  await page.getByLabel('Email',{exact:true}).fill('test@example.test')
-  await page.getByLabel('Password',{exact:true}).fill('test-password-123')
-  await page.getByRole('button',{name:'Create account',exact:true}).click()
-  await expect(page.getByRole('status')).toContainText('Account created')
-  await page.getByLabel('Password',{exact:true}).fill('test-password-123')
-  await page.getByRole('button',{name:'Sign in',exact:true}).click()
+  await page.getByRole('button',{name:'Sign in with Choreo Identity'}).click()
+  await expect(page).toHaveURL(/\/dashboard\/user$/)
   await expect(page.getByText('Test User',{exact:true})).toBeVisible()
   await page.reload()
-  await expect(page.getByRole('button',{name:'Sign out',exact:true})).toBeVisible()
-  await page.getByRole('button',{name:'Sign out',exact:true}).click()
-  await expect(page.getByRole('heading',{name:'Welcome back'})).toBeVisible()
-  await page.getByLabel('Email',{exact:true}).fill('test@example.test')
-  await page.getByLabel('Password',{exact:true}).fill('test-password-123')
-  await page.getByRole('button',{name:'Sign in',exact:true}).click()
-  await expect(page.getByRole('button',{name:'Refresh',exact:true})).toBeVisible()
-  await page.unroute('**/api/incidents')
-  await page.route('**/api/incidents', route => route.fulfill({status:401}))
-  await page.getByRole('button',{name:'Refresh',exact:true}).click()
-  await expect(page.getByRole('heading',{name:'Welcome back'})).toBeVisible()
-  await expect(page.getByRole('status')).toContainText('session expired')
+  await expect(page.getByRole('button',{name:'Sign out'})).toBeVisible()
+  await page.getByRole('button',{name:'Sign out'}).click()
+  await expect(page.getByRole('button',{name:'Sign in with Choreo Identity'})).toBeVisible()
+
+  await page.getByRole('button',{name:'Sign in with Choreo Identity'}).click()
+  await expect(page).toHaveURL(/\/dashboard\/user$/)
+  await expect(page.getByRole('button',{name:'Refresh'})).toBeEnabled()
+  expireTickets = true
+  await page.getByRole('button',{name:'Refresh'}).click()
+  await expect(page.getByRole('button',{name:'Sign in with Choreo Identity'})).toBeVisible()
+  await expect(page.getByRole('alert')).toContainText('session expired')
+})
+
+test('shows a useful provider role error without exposing provider details', async({page})=>{
+  await page.route('**/api/auth/me', route => route.fulfill({status:401}))
+  await page.goto('/?authError=no_role_assigned')
+  await expect(page.getByRole('alert')).toHaveText(
+    'Your account does not have a FixFlow role yet. Contact an administrator.')
+})
+
+test('protects role-specific dashboards in the frontend', async({page})=>{
+  await page.route('**/api/auth/me', route => route.fulfill({json:{
+    ...userProfile,
+    roles:['ADMIN'],
+    role:'ADMIN',
+  }}))
+  await page.goto('/dashboard/user')
+  await expect(page.getByRole('heading',{name:'Not authorised'})).toBeVisible()
 })

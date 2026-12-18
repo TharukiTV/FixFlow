@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test'
 test('admin corrects suggestion while original remains visible',async({page})=>{
   let ticket={id:1,description:'Wi-Fi failure',location:'Lab',status:'OPEN',createdAt:'2026-09-12T00:00:00Z',assignedTechnician:null,aiMode:'GEMINI',aiCategory:'IT',aiPriority:'MEDIUM',aiSummary:'Network issue',reviewedCategory:null as string|null,reviewedPriority:null as string|null,reviewedSummary:null as string|null,reviewedAt:null as string|null}
-  await page.route('**/api/auth/me',route=>route.fulfill({json:{email:'admin@example.test',name:'Admin',role:'ADMIN'}}))
+  await page.route('**/api/auth/me',route=>route.fulfill({json:{id:'subject-1',displayName:'Admin',email:'admin@example.test',roles:['ADMIN'],name:'Admin',role:'ADMIN'}}))
   await page.route('**/api/auth/csrf',route=>route.fulfill({json:{headerName:'X-CSRF-TOKEN',token:'test'}}))
   await page.route('**/api/incidents**',route=>{
     if(route.request().url().endsWith('/technicians')) return route.fulfill({json:[]})

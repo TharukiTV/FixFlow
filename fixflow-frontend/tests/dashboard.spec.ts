@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 test('user report, search, filters, read-only status, and backend failure', async ({ page }) => {
-  await page.route('**/api/auth/me', route => route.fulfill({json:{email:'test@example.test',name:'Test User',role:'USER'}}))
+  await page.route('**/api/auth/me', route => route.fulfill({json:{id:'subject-1',displayName:'Test User',email:'test@example.test',roles:['USER'],name:'Test User',role:'USER'}}))
   await page.route('**/api/auth/csrf', route => route.fulfill({json:{headerName:'X-CSRF-TOKEN',token:'test-token'}}))
   let tickets = [{ id: 1, description: 'Projector broken', location: 'Lab 2', status: 'OPEN', createdAt: '2026-09-12T05:00:00Z' }]
   await page.route('**/api/incidents**', async route => {
