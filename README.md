@@ -149,10 +149,10 @@ On first login, the OIDC `sub` is stored as the external subject. Existing email
 
 ### Provider console setup
 
-1. Register a confidential OpenID Connect web application in Choreo Identity.
+1. Create a **Custom application** in Choreo Identity and configure it for OpenID Connect as a confidential client.
 2. Set its redirect URI to `http://localhost:8080/login/oauth2/code/asgardeo`.
-3. Enable the authorization-code grant and `client_secret_basic` authentication. Configure the `openid`, `profile`, `email`, and `roles` scopes and emit the role claim under `roles`.
-4. Create the provider roles `fixflow-user`, `fixflow-admin`, and `fixflow-technician`. Assign each test user exactly one of those roles.
+3. Enable the authorization-code grant and `client_secret_basic` authentication. Configure the `openid`, `profile`, `email`, and `roles` scopes, and map assigned roles to the `roles` claim in both the ID token and access token.
+4. Create the provider roles `fixflow-user`, `fixflow-admin`, and `fixflow-technician`. Assign each test user exactly one role and give every user a unique email address.
 5. Copy `fixflow-backend/.env.example` to `fixflow-backend/.env` if the local file does not exist. Fill in the client values locally; do not commit `.env` or paste the client secret into chat.
 
 Example local configuration (placeholders only):

@@ -3,8 +3,6 @@ package com.fixflow.auth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -18,7 +16,6 @@ import org.springframework.stereotype.Service;
 @Service
 public class AsgardeoOidcUserService
         implements org.springframework.security.oauth2.client.userinfo.OAuth2UserService<OidcUserRequest, OidcUser> {
-    private static final Logger logger = LoggerFactory.getLogger(AsgardeoOidcUserService.class);
     private final OidcUserService delegate = new OidcUserService();
     private final AccountService accounts;
     private final OidcRoleMapper roleMapper = new OidcRoleMapper();
@@ -35,8 +32,6 @@ public class AsgardeoOidcUserService
         OidcUser providerUser = delegate.loadUser(request);
         Map<String, Object> claims = providerUser.getClaims();
         Object rawRoles = claims.get(roleClaimName);
-        logger.debug("OIDC claim names: {}; {} claim value: {}",
-            claims.keySet(), roleClaimName, rawRoles);
 
         String role = roleMapper.mapRole(rawRoles).orElseThrow(() ->
             new OAuth2AuthenticationException(
