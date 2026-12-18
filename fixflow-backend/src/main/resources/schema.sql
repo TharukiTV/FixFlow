@@ -10,8 +10,12 @@ CREATE TABLE IF NOT EXISTS incidents (
 CREATE TABLE IF NOT EXISTS app_users (
     email VARCHAR(254) PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
-    password_hash VARCHAR(255) NOT NULL
+    password_hash VARCHAR(255)
 );
+ALTER TABLE app_users ALTER COLUMN password_hash DROP NOT NULL;
+ALTER TABLE app_users ADD COLUMN IF NOT EXISTS external_subject VARCHAR(255);
+CREATE UNIQUE INDEX IF NOT EXISTS app_users_external_subject_idx
+    ON app_users(external_subject) WHERE external_subject IS NOT NULL;
 ALTER TABLE incidents ADD COLUMN IF NOT EXISTS owner_email VARCHAR(254) REFERENCES app_users(email);
 CREATE INDEX IF NOT EXISTS incidents_owner_id_idx ON incidents(owner_email, id DESC);
 

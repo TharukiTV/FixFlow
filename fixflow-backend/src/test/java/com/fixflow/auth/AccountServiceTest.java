@@ -10,4 +10,12 @@ class AccountServiceTest {
     void normalizeLowercasesAndTrimsEmail() {
         assertThat(AccountService.normalize("  Tech@Example.COM ")).isEqualTo("tech@example.com");
     }
+
+    @Test
+    void oidcAccountWithoutPasswordHashIsDisabledForPasswordAuthentication() {
+        var user = AccountService.passwordUser("user@example.com", null, "USER");
+
+        assertThat(user.isEnabled()).isFalse();
+        assertThat(user.getPassword()).isEqualTo("{noop}disabled");
+    }
 }

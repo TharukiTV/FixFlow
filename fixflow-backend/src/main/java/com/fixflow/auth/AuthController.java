@@ -24,7 +24,7 @@ public class AuthController {
         return Map.of("headerName", csrf.getHeaderName(), "token", csrf.getToken());
     }
     @GetMapping("/me")
-    public AccountService.Profile me(Principal principal) { return accounts.profile(principal.getName()); }
+    public AccountService.AuthProfile me(Principal principal) { return accounts.authProfile(principal.getName()); }
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
