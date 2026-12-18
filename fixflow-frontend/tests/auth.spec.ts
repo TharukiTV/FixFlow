@@ -28,20 +28,22 @@ test('OIDC sign in, retain session, local sign out, and expire session', async({
     route.fulfill(expireTickets ? {status:401} : {json:[]}))
 
   await page.goto('/')
-  await page.getByRole('button',{name:'Sign in with Choreo Identity'}).click()
+  await expect(page.getByRole('heading',{name:'Welcome back'})).toBeVisible()
+  await expect(page.getByText('Sign in to view your issues.')).toBeVisible()
+  await page.getByRole('button',{name:'Sign in'}).click()
   await expect(page).toHaveURL(/\/dashboard\/user$/)
   await expect(page.getByText('Test User',{exact:true})).toBeVisible()
   await page.reload()
   await expect(page.getByRole('button',{name:'Sign out'})).toBeVisible()
   await page.getByRole('button',{name:'Sign out'}).click()
-  await expect(page.getByRole('button',{name:'Sign in with Choreo Identity'})).toBeVisible()
+  await expect(page.getByRole('button',{name:'Sign in'})).toBeVisible()
 
-  await page.getByRole('button',{name:'Sign in with Choreo Identity'}).click()
+  await page.getByRole('button',{name:'Sign in'}).click()
   await expect(page).toHaveURL(/\/dashboard\/user$/)
   await expect(page.getByRole('button',{name:'Refresh'})).toBeEnabled()
   expireTickets = true
   await page.getByRole('button',{name:'Refresh'}).click()
-  await expect(page.getByRole('button',{name:'Sign in with Choreo Identity'})).toBeVisible()
+  await expect(page.getByRole('button',{name:'Sign in'})).toBeVisible()
   await expect(page.getByRole('alert')).toContainText('session expired')
 })
 
