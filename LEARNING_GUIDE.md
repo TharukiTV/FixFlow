@@ -185,7 +185,7 @@ Use HTTPS and secure cookies before public deployment. Provider-side logout is n
 ### Verification
 
 `npm.cmd run test:e2e` in fixflow-frontend runs browser flows using mock responses (requires Microsoft Edge). `npm.cmd run build` and `npm.cmd run lint` check the frontend.
-The legacy `tests/auth_smoke.py` and `tests/roles_smoke.py` scripts use the removed password-registration/login endpoints and are not compatible with current OIDC authentication. Use the provider-based manual checks in the [README authentication guide](README.md#authentication-with-choreo-identity-asgardeo). Keep any separate test database isolated.
+The legacy `tests/auth_smoke.py`, `tests/roles_smoke.py`, `tests/analysis_smoke.py`, `tests/preview_cache_smoke.py`, and `tests/review_smoke.py` scripts use removed password-registration/login endpoints and are not compatible with current OIDC authentication. Use the provider-based manual checks in the [README authentication guide](README.md#authentication-with-choreo-identity-asgardeo). Keep any separate test database isolated.
 
 References: [Spring Security sessions](https://docs.spring.io/spring-security/reference/servlet/authentication/session-management.html), [CSRF protection](https://docs.spring.io/spring-security/reference/servlet/exploits/csrf.html).
 
@@ -245,7 +245,7 @@ New schema columns use additive migrations; existing accounts default to USER an
 
 ### Tests
 
-`python tests/roles_smoke.py http://127.0.0.1:8081` runs against the isolated test backend on 8081 and PostgreSQL test cluster on 55432. It creates test accounts, promotes them using the same SQL setup script, and verifies denied operations, assignment, updates, reassignment, and immediate demotion. Do not point it at your main database.
+The old `tests/roles_smoke.py` description in this lesson refers to the previous password-auth flow. It cannot run against the current OIDC server; use the browser role tests and provider test accounts described in the README instead.
 `npm.cmd run test:e2e` includes USER, ADMIN, and TECHNICIAN browser flows with mock responses.
 
 ## Lesson 7: your first Python service
@@ -306,7 +306,7 @@ Set AI_SERVICE_URL in the backend environment to change the Python address. The 
 
 Inside fixflow-ai-service: `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`.
 Inside fixflow-frontend: `npm.cmd run test:e2e -- tests/analysis.spec.ts`.
-The backend tests/analysis_smoke.py script checks the full connection against an isolated test backend and creates a temporary test account there.
+The old tests/analysis_smoke.py script checks a Spring-to-FastAPI connection but depends on removed password-auth endpoints. It is not runnable against the current OIDC server; use the browser analysis tests instead.
 
 References: [FastAPI first steps](https://fastapi.tiangolo.com/tutorial/first-steps/), [request models](https://fastapi.tiangolo.com/tutorial/body/).
 
@@ -375,7 +375,7 @@ The backend restricts category and priority to known enum values and rejects bla
 
 `TicketAnalysis.tsx` renders the suggestion and review form. `ReviewRequest.java` validates reviews. `IncidentRepository.java` stores both versions. Ticket submission allows up to 40 seconds in the browser to accommodate the backend's bounded analysis request. The button stays disabled during submission.
 
-Verification: `tests/review_smoke.py` checks real persistence, review permissions, preserved original fields, forged browser fields, and unavailable/invalid provider responses against the isolated database. Its local FastAPI fixture is `tests/analysis_fixture.py` on 8001 (run using the AI service virtualenv); the test backend must use AI_SERVICE_URL=http://127.0.0.1:8001 and port 8081. No Gemini key is used for these tests. Browser tests are in tests/review.spec.ts and tests/analysis.spec.ts.
+The old tests/review_smoke.py script describes persistence and review checks against an isolated database, but depends on removed password-auth endpoints and cannot run against the current OIDC server. Use tests/review.spec.ts and tests/analysis.spec.ts for current browser verification.
 
 ## Fix: preserve successful previews on submission
 
@@ -405,7 +405,7 @@ Example PATCH /api/incidents/1/status:
 OPEN and IN_PROGRESS updates still accept status alone and preserve any prior notes.
 `UpdateIncidentStatusRequest.java` validates the fields and conditional requirement; `IncidentRepository.updateStatus` saves the notes and timestamp atomically. The React TicketCard shows inputs only when the technician selects Resolved.
 
-Verification covers missing/blank/oversized notes, assignment permissions, reporter/admin read access, edits to existing resolutions, reopening, and a new resolved date on subsequent resolution. Run the isolated roles_smoke.py test and browser tests/roles.spec.ts as described above.
+Verification covers missing/blank/oversized notes, assignment permissions, reporter/admin read access, edits to existing resolutions, reopening, and a new resolved date on subsequent resolution. Use browser tests/roles.spec.ts for current automated role checks; the legacy password-based roles smoke script is not compatible with OIDC.
 
 ## Gemini temporary-failure retries
 

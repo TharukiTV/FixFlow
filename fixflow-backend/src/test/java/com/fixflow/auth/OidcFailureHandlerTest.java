@@ -6,8 +6,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.DisabledException;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2Error;
 
@@ -56,23 +54,4 @@ class OidcFailureHandlerTest {
         assertThat(response.getRedirectedUrl()).doesNotContain("private");
     }
 
-    @Test
-    void passwordFailureResponseIsIdenticalForWrongPasswordAndDisabledAccount() throws Exception {
-        var handler = SecurityConfig.passwordFailureHandler();
-        var wrongPasswordResponse = passwordFailureResponse(handler, new BadCredentialsException("wrong"));
-        var disabledAccountResponse = passwordFailureResponse(handler, new DisabledException("disabled"));
-
-        assertThat(disabledAccountResponse.getStatus()).isEqualTo(wrongPasswordResponse.getStatus()).isEqualTo(401);
-        assertThat(disabledAccountResponse.getContentAsString())
-            .isEqualTo(wrongPasswordResponse.getContentAsString())
-            .isEmpty();
-    }
-
-    private static MockHttpServletResponse passwordFailureResponse(
-            org.springframework.security.web.authentication.AuthenticationFailureHandler handler,
-            AuthenticationException exception) throws Exception {
-        var response = new MockHttpServletResponse();
-        handler.onAuthenticationFailure(new MockHttpServletRequest(), response, exception);
-        return response;
-    }
 }

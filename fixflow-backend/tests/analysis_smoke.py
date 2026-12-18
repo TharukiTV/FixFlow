@@ -1,5 +1,5 @@
-"""Run against an isolated test database: python tests/auth_smoke.py http://127.0.0.1:8081.
-Creates two test accounts and one ticket; never point this at a production database.
+"""Legacy password-auth smoke test; not compatible with current OIDC endpoints.
+Use README.md's Choreo Identity test-user instructions for current verification.
 """
 import http.cookiejar, json, sys, urllib.request, urllib.error, urllib.parse, uuid
 base = sys.argv[1]

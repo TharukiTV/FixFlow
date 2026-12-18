@@ -5,8 +5,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.crypto.factory.PasswordEncoderFactories;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,9 +18,6 @@ import java.util.List;
 
 @Configuration
 public class SecurityConfig {
-    @Bean
-    PasswordEncoder passwordEncoder() { return PasswordEncoderFactories.createDelegatingPasswordEncoder(); }
-
     @Bean
     CorsConfigurationSource corsConfigurationSource(
             @Value("${fixflow.auth.frontend-url:http://localhost:5173}") String frontendUrl) {
@@ -45,14 +40,11 @@ public class SecurityConfig {
             .csrf(Customizer.withDefaults())
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers("/api/auth/csrf", "/api/auth/register", "/api/auth/login", "/", "/index.html",
+                .requestMatchers("/api/auth/csrf", "/", "/index.html",
                     "/oauth2/**", "/login/oauth2/**").permitAll()
                 .anyRequest().authenticated())
             .requestCache(cache -> cache.disable())
             .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, exception) -> response.setStatus(401)))
-            .formLogin(login -> login.loginProcessingUrl("/api/auth/login")
-                .successHandler((request, response, authentication) -> response.setStatus(204))
-                .failureHandler(passwordFailureHandler()))
             .oauth2Login(login -> login
                 .userInfoEndpoint(userInfo -> userInfo.oidcUserService(oidcUserService))
                 .successHandler((request, response, authentication) -> response.sendRedirect(frontendUrl))
@@ -60,10 +52,6 @@ public class SecurityConfig {
             .logout(logout -> logout.logoutUrl("/api/auth/logout")
                 .logoutSuccessHandler((request, response, authentication) -> response.setStatus(204)))
             .build();
-    }
-
-    static AuthenticationFailureHandler passwordFailureHandler() {
-        return (request, response, exception) -> response.setStatus(401);
     }
 
     static AuthenticationFailureHandler oidcFailureHandler(String frontendUrl) {

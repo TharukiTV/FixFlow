@@ -4,19 +4,13 @@ import java.util.Locale;
 import java.util.List;
 import java.sql.Types;
 import org.springframework.jdbc.core.simple.JdbcClient;
-import org.springframework.security.core.userdetails.*;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class AccountService implements UserDetailsService {
+public class AccountService {
     private final JdbcClient jdbc;
-    private final PasswordEncoder encoder;
-    public AccountService(JdbcClient jdbc, PasswordEncoder encoder) {
-        this.jdbc = jdbc; this.encoder = encoder;
-        
-    }
+    public AccountService(JdbcClient jdbc) { this.jdbc = jdbc; }
     public record Profile(String email, String name, String role) {}
     public record AuthProfile(String id, String displayName, String email, List<String> roles,
                               String name, String role) {}
@@ -24,23 +18,6 @@ public class AccountService implements UserDetailsService {
         public OidcAccountException(String message) { super(message); }
     }
     public static String normalize(String email) { return email.strip().toLowerCase(Locale.ROOT); }
-    @Override
-    public UserDetails loadUserByUsername(String email) {
-        return jdbc.sql("SELECT * FROM app_users WHERE email = :email")
-            .param("email", normalize(email))
-            .query((row, index) -> {
-                return passwordUser(row.getString("email"), row.getString("password_hash"),
-                    row.getString("role"));
-            })
-            .optional().orElseThrow(() -> new UsernameNotFoundException("Invalid credentials"));
-    }
-    static UserDetails passwordUser(String email, String passwordHash, String role) {
-        var user = User.withUsername(email)
-            .password(passwordHash == null ? "{noop}disabled" : passwordHash)
-            .roles(role);
-        if (passwordHash == null) user.disabled(true);
-        return user.build();
-    }
     public Profile profile(String email) {
         return jdbc.sql("SELECT email, name, role FROM app_users WHERE email = :email")
             .param("email", email).query((row, index) -> new Profile(row.getString("email"), row.getString("name"), row.getString("role"))).single();
@@ -59,12 +36,6 @@ public class AccountService implements UserDetailsService {
         return jdbc.sql("SELECT email, name, role FROM app_users WHERE role = 'TECHNICIAN' ORDER BY name, email")
             .query((row, index) -> new Profile(row.getString("email"), row.getString("name"), row.getString("role"))).list();
     }
-    public void register(String email, String name, String password) {
-        jdbc.sql("INSERT INTO app_users (email, name, password_hash) VALUES (:email, :name, :password)")
-            .param("email", normalize(email)).param("name", name.strip())
-            .param("password", encoder.encode(password)).update();
-    }
-
     @Transactional
     public String synchronizeOidcAccount(String subject, String email, boolean emailVerified,
                                          String name, String role) {

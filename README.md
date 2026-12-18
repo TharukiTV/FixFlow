@@ -213,7 +213,7 @@ Python tests simulate Gemini responses without consuming quota.
 
 **AI evaluation:** [fixflow-ai-service/evaluation](fixflow-ai-service/evaluation/README.md) scores the classifier on a labelled test set (precision, recall, F1, CRITICAL recall) and compares Gemini with a locally trained TF-IDF + logistic regression baseline.
 
-Backend smoke scripts under `fixflow-backend/tests` require the separately configured test backend and PostgreSQL cluster described in the [learning guide](LEARNING_GUIDE.md). Do not run data-creating smoke tests against your main database.
+The older backend smoke scripts under `fixflow-backend/tests` depend on the removed password-registration/login endpoints and are retained only as historical examples. They are not runnable against current OIDC authentication. Use the Playwright tests for mocked auth and the Choreo Identity test users above for provider-backed checks. Do not run data-creating tests against your main database.
 
 ## Scope and future work
 
