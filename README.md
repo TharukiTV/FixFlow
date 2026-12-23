@@ -6,8 +6,6 @@ FixFlow brings maintenance reporting, staff review, technician assignment, and r
 
 Built as a full-stack learning and portfolio project using **React, Spring Boot, PostgreSQL, and Python FastAPI**.
 
-[Architecture diagrams](DIAGRAMS.md) | [Demo walkthrough](DEMO.md) | [Learning guide](LEARNING_GUIDE.md)
-
 ## Features
 
 - **Role-based workspaces** for users, admins, and technicians.
@@ -41,9 +39,7 @@ FixFlow uses a layered client-server architecture with a separate AI service:
 4. **Python FastAPI** receives optional AI requests from Spring Boot and calls Gemini.
 5. Validated results return to React through the backend.
 
-The frontend does not receive database credentials or the Gemini API key. See the [visual guide](DIAGRAMS.md) for detailed request flows.
-
-For a quick presentation path, see the [demo walkthrough](DEMO.md). The [learning guide](LEARNING_GUIDE.md) explains the main code concepts and where to trace each request.
+The frontend does not receive database credentials or the Gemini API key.
 
 ## Roles and workflow
 
@@ -187,9 +183,6 @@ FixFlow/
 |-- fixflow-backend/       Java controllers, security, SQL repository
 |-- fixflow-ai-service/    FastAPI endpoints, Gemini adapter, Python tests
 |-- README.md             Project overview and local setup
-|-- DIAGRAMS.md           Architecture and workflow diagrams
-|-- DEMO.md               Presentation walkthrough
-|-- LEARNING_GUIDE.md     Detailed lessons and troubleshooting
 ```
 
 ## Verification
