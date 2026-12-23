@@ -15,7 +15,7 @@ Start with the [presentation and demo guide](DEMO.md) for a five-minute walkthro
 
 The browser calls Spring Boot through Vite's `/api` proxy. Spring Boot reads and writes PostgreSQL and calls Python for optional analysis. Python calls Google Gemini. Similar past fixes are PostgreSQL text matches, not AI-generated answers.
 
-**Current authentication uses Choreo Identity (Asgardeo) OIDC.** Some original Lesson 5 and Lesson 6 material below describes the earlier password-login version and is retained as historical learning context. For current setup, role assignment, and sign-in instructions, use the [README authentication guide](README.md#authentication-with-choreo-identity-asgardeo); do not use the legacy registration or local role-promotion steps.
+**Current authentication uses Choreo Identity (Asgardeo) OIDC.** Lessons 1-3 describe earlier development milestones; the current application uses the React frontend, Spring Boot API, and PostgreSQL. Lessons 5 and 6 below describe the current OIDC login and role-based workflow. Follow the [README authentication guide](README.md#authentication-with-choreo-identity-asgardeo) to configure the identity provider.
 
 ## Start on this computer
 
@@ -45,12 +45,13 @@ These commands assume dependencies and the database have been set up on this com
 
 ## Set up the database
 
-PostgreSQL 18 is already installed and running on this computer.
-Open pgAdmin and connect to the local server using your PostgreSQL password.
-Right-click Databases, select Create > Database, and name it `fixflow`.
-If it already exists, use it without recreating it. Do not delete existing databases.
-The app creates its `incidents` table on startup without dropping existing data.
-Tickets from the earlier memory-only version are not migrated.
+Install PostgreSQL and create a local database named `fixflow` using pgAdmin or SQL:
+
+```sql
+CREATE DATABASE fixflow;
+```
+
+If it already exists, use it without recreating it. Spring Boot creates or adds the application's tables and columns at startup without dropping existing records. Tickets from the earlier memory-only version are not migrated.
 
 ## Run
 
@@ -110,13 +111,14 @@ Java sources are under `fixflow-backend/src/main/java/com/fixflow`. SQL, propert
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| GET | `/api/incidents` | List tickets, newest first |
-| GET | `/api/incidents/1` | Read one ticket |
-| POST | `/api/incidents` | Create using description and location |
-| PATCH | `/api/incidents/1/status` | Update using `{"status":"IN_PROGRESS"}` |
+| GET | `/api/incidents` | List tickets visible to the signed-in role |
+| GET | `/api/incidents/1` | Read one accessible ticket |
+| POST | `/api/incidents` | Create a report as USER |
+| PATCH | `/api/incidents/1/review` | Review classification as ADMIN |
+| PATCH | `/api/incidents/1/assignment` | Assign a technician as ADMIN |
+| PATCH | `/api/incidents/1/status` | Update status and resolution as the assigned TECHNICIAN |
 
-Missing tickets return 404. Invalid input returns 400. Select Open to reopen a ticket.
-This is a local learning app. Users report and read their own tickets. Technicians update assigned tickets. Admins assign tickets.
+Missing or inaccessible tickets return 404. Invalid input returns 400. Role failures return 403. Select Open to reopen a ticket.
 
 ## Learning progression
 
@@ -155,30 +157,28 @@ Reference: [Vite server proxy](https://vite.dev/config/server-options).
 
 ## Lesson 5: user accounts
 
-Restart the backend with Ctrl+C followed by `.\start.ps1` in fixflow-backend. Keep the React development server running and refresh http://localhost:5173.
+Sign-in is delegated to Choreo Identity. Configure an OIDC application and test users by following the [README authentication guide](README.md#authentication-with-choreo-identity-asgardeo), then start the backend and frontend and open http://localhost:5173.
 
-1. Select **New here? Create an account** and enter your name, email, and a password of at least 8 characters (maximum 72 UTF-8 bytes).
-2. After registration, sign in with that email and password.
-3. Create a ticket. Your account sees only tickets it owns.
-4. Sign out, register another account, and sign in. The first account's tickets should be absent.
-5. Sign back into your first account: its tickets remain.
+1. Select **Sign in**. Spring Boot redirects the browser to Choreo Identity.
+2. Sign in with a provider test account that has one of the configured FixFlow roles.
+3. After the provider redirects back, React loads the local profile from `/api/auth/me`.
+4. Use the workspace for that role to inspect permitted tickets; only USER can create reports. Sign out and switch provider accounts to check their different views.
 
-Your website account password is separate from the PostgreSQL password used in the terminal.
-Old practice tickets remain in PostgreSQL with no owner. Users cannot see them; admins can see and assign them.
-Lesson 6 replaces owner status updates with technician permissions: users track progress; only the assigned technician changes status.
+FixFlow does not provide local password registration. PostgreSQL credentials are used only by the backend. A local account is created or linked during the first successful OIDC login; existing email accounts are linked only when the provider confirms the matching email is verified.
 
 ### How login works
 
-- `auth/AsgardeoOidcUserService.java` maps provider roles and links the OIDC subject to a local account.
+- `auth/AsgardeoOidcUserService.java` maps provider roles and synchronizes the OIDC subject with a local account.
 - `auth/SecurityConfig.java` requires authentication for ticket endpoints and configures OIDC login, credentialed CORS, CSRF, and local logout.
 - `auth/AuthController.java` returns the current-user profile and CSRF tokens.
-- `IncidentRepository.java` includes the signed-in user's email in every ticket query. The owner comes from the backend login session, not browser input.
+- `AccountService.java` links a verified provider identity to the local account and returns the current profile.
+- `IncidentRepository.java` scopes ticket queries by owner or assignee. The signed-in identity comes from the backend session, not browser input.
 - `src/AuthContext.tsx` loads the session profile and provides local sign-out.
 - `src/ProtectedRoute.tsx` shows role-specific workspaces and an unauthorized page for disallowed routes.
 - `src/api.ts` gets a CSRF token before writes. This protects cookie-authenticated requests from being submitted by another website.
 
-OIDC login uses an HttpOnly session cookie, not a token stored in localStorage. Sessions expire after 30 minutes of inactivity and are cleared when the backend restarts. Accounts and tickets remain in PostgreSQL.
-The schema update adds app_users, a nullable owner_email foreign key, and an index without dropping existing records. CREATE TABLE/ADD COLUMN IF NOT EXISTS support this learning migration; future complex migrations should use a migration tool.
+OIDC login uses an HttpOnly session cookie, not a token stored in localStorage. The backend session expires after 30 minutes of inactivity and is cleared when the backend restarts. Accounts and tickets remain in PostgreSQL.
+The schema uses additive table and column changes for local accounts and ticket ownership; existing records are preserved. For larger production schema changes, use a migration tool.
 
 Use HTTPS and secure cookies before public deployment. Provider-side logout is not configured for local development.
 
@@ -191,7 +191,7 @@ References: [Spring Security sessions](https://docs.spring.io/spring-security/re
 
 ## Lesson 6: roles and technician assignment
 
-Restart the backend with Ctrl+C and `.\start.ps1` to add the role and assignment columns. Refresh the frontend.
+The identity provider supplies a role claim during OIDC login. Follow the [README provider setup](README.md#provider-console-setup) to create the three provider roles and assign them to test users. The backend maps them to the following local access rules:
 
 | Role | See tickets | Create reports | Assign technicians | Update status |
 | --- | --- | --- | --- | --- |
@@ -199,28 +199,7 @@ Restart the backend with Ctrl+C and `.\start.ps1` to add the role and assignment
 | TECHNICIAN | Assigned tickets | No | No | Assigned tickets only |
 | ADMIN | All tickets, including old unowned reports | No | Yes | No |
 
-All registrations create USER accounts. There is no public role-selection or promotion API.
-
-### Set up your demo accounts
-
-1. Register three separate accounts through the website: one regular user, one admin, and one technician.
-2. In a new PowerShell terminal in `fixflow-backend`, promote the existing accounts. Replace the example emails with the emails you registered:
-
-```powershell
-.\set-role.ps1 -Email 'admin@example.com' -Role ADMIN
-.\set-role.ps1 -Email 'tech@example.com' -Role TECHNICIAN
-```
-
-The hidden password prompt here asks for your PostgreSQL password. `UPDATE 1` confirms success; `UPDATE 0` means that email was not found. The command runs parameterized psql variables through scripts/set-role.sql and never creates an account or changes its password.
-If script execution is blocked, use pgAdmin's Query Tool on fixflow instead, substituting your registered email:
-
-```sql
-UPDATE app_users SET role = 'ADMIN' WHERE email = 'admin@example.com';
-UPDATE app_users SET role = 'TECHNICIAN' WHERE email = 'tech@example.com';
-```
-
-Refresh the page after changing roles. The backend reads the current database role on each protected action, so permissions change even for an existing session. Refresh reloads the frontend controls.
-Use a normal browser and a private window to test separate accounts at the same time.
+The local account stores one role. If several recognized roles are present, ADMIN takes precedence over TECHNICIAN, then USER. Unknown or absent roles do not grant access. The local role is synchronized at login, and protected requests also check the current role in PostgreSQL. Role selection and promotion are not exposed as public app features.
 
 ### Try the workflow
 
@@ -230,28 +209,26 @@ Use a normal browser and a private window to test separate accounts at the same 
 4. As USER, refresh and see the updated status and assignment. No status editor is shown.
 5. As ADMIN, you can reassign a ticket. The previous technician immediately loses access; status is preserved.
 
-Admins can assign old practice tickets that have no owner. Promoting an account does not transfer ownership of its previously reported tickets. Admins can still view those tickets. Demoting a technician leaves assignment history in place but removes their ability to update; an admin can reassign the ticket.
+Admins can assign old tickets that have no owner. Changing a provider role does not transfer ticket ownership or assignment. If a technician is no longer authorized, an admin can reassign the ticket.
 
 ### New code
 
-- `AccountService.Profile` includes role. Registration relies on the database USER default.
+- `AccountService.Profile` includes role. OIDC login creates or updates the local profile.
 - `IncidentController.requireRole` enforces each operation using the current database role.
 - `IncidentRepository` filters by owner for users, assignee for technicians, and permits all rows for admins. Status updates include the technician email in the SQL WHERE clause.
 - `PATCH /api/incidents/{id}/assignment` accepts `{"technicianEmail":"tech@example.com"}` and requires ADMIN. Only registered TECHNICIAN accounts can be assigned.
 - `GET /api/incidents/technicians` lists technician choices for ADMIN only.
 - `AssignmentForm.tsx` provides the admin assignment controls. App.tsx switches the dashboard controls according to role.
 
-New schema columns use additive migrations; existing accounts default to USER and existing tickets start unassigned. No data is dropped.
+New schema columns use additive changes; existing accounts default to USER and existing tickets start unassigned. No data is dropped.
 
 ### Tests
 
-The old `tests/roles_smoke.py` description in this lesson refers to the previous password-auth flow. It cannot run against the current OIDC server; use the browser role tests and provider test accounts described in the README instead.
-`npm.cmd run test:e2e` includes USER, ADMIN, and TECHNICIAN browser flows with mock responses.
+`npm.cmd run test:e2e` includes USER, ADMIN, and TECHNICIAN browser flows with mock API responses. Use provider test accounts to verify real OIDC sign-in; mocked browser tests do not contact Choreo Identity.
 
-## Lesson 7: your first Python service
+## Lesson 7: the optional Python analysis service
 
-The optional **Preview sample analysis** button now connects React -> Spring Boot -> FastAPI.
-It uses keyword examples, not a real AI model. There are no API keys or model charges. Sample priority is not a safety assessment. Preview results are not saved or used to assign tickets.
+Analysis requests travel from React through Spring Boot to FastAPI. Gemini is the default provider; the explicitly selected `demo` mode returns labelled sample output instead. Demo priority is not a safety assessment. A preview is not saved as a ticket or used for automatic assignment. When analysis is unavailable, a valid report can still be submitted without an AI suggestion.
 
 ### Start the three services
 
@@ -263,7 +240,6 @@ Keep each service in its own terminal:
 | React | fixflow-frontend | `npm.cmd run dev` | 127.0.0.1:5173 |
 | FastAPI | fixflow-ai-service | `.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000` | 127.0.0.1:8000 |
 
-The Python environment is already installed on this computer. Restart Spring Boot after this code change, then refresh React.
 If Python is already running, do not start a second copy on port 8000. Ctrl+C stops a service in its terminal.
 
 For a new checkout, run inside fixflow-ai-service:
@@ -278,9 +254,9 @@ For tests, install requirements-dev.txt instead. requirements-lock.txt records t
 
 ### Try it
 
-Sign in as a User and enter `Wi-Fi is not working` with location `Lab 2`. Click **Preview sample analysis**. You should see a clearly labelled IT sample. You can submit the ticket with or without a preview.
-Edit the input after previewing: the previous result disappears so it cannot be mistaken for a result for your new text.
-If FastAPI is stopped, the preview shows an error but ticket creation still works.
+Sign in as a USER and enter `Wi-Fi is not working` with location `Lab 2`. With Gemini configured, click **Analyze with Gemini** to request a suggestion. For an offline teaching example, explicitly set `AI_MODE=demo` before starting Python; the result is labelled as a demo sample, not AI.
+Edit the input after previewing: the previous result disappears so it cannot be mistaken for a result for your new text. A successful unchanged preview may be reused during submission for ten minutes in the same login session.
+If FastAPI or Gemini is unavailable, preview shows an error. Submitting a valid report can still succeed without an AI suggestion after the bounded request times out.
 
 Open http://127.0.0.1:8000/docs to try the Python endpoint directly. Expand POST /ai/analyze-incident, click Try it out, and submit:
 
@@ -297,7 +273,7 @@ Open `fixflow-ai-service/app/main.py`:
 - `@app.post(...)` connects a URL to a Python function, similar to Spring's @PostMapping.
 - `def analyze_incident(...)` defines the function. Python uses indentation to group code instead of Java's braces.
 - `return Analysis(...)` becomes the JSON response. The response model restricts the output fields and values.
-- Keyword matching is only a teaching example. It cannot understand negation, risk, or context. A real model is a later lesson.
+- The explicit demo mode uses simple keyword examples. It cannot understand negation, risk, or context; Gemini is the normal configured model.
 
 `AnalysisController.java` in the backend sends the request with a 2-second connection timeout and, in the current version, a 25-second read timeout. The authenticated endpoint is POST /api/analysis and retains CSRF protection. In the current version, ticket creation attempts optional analysis but still saves the ticket if analysis fails.
 Set AI_SERVICE_URL in the backend environment to change the Python address. The Python service listens only on the local computer and has no database credentials or ticket-writing tools.

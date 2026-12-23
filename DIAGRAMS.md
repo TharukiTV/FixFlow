@@ -25,28 +25,32 @@ flowchart TD
 
 React draws the screen. Spring Boot decides which actions are allowed. PostgreSQL stores records. Python communicates with Gemini. The browser never connects directly to PostgreSQL or receives the Gemini API key.
 
-## 2. Registration, login, and access
+## 2. OIDC login, role mapping, and access
 
 ```mermaid
 flowchart TD
-    start["Open FixFlow"] --> account{"Already registered?"}
-    account -->|"No"| register["Enter name, email, and password"]
-    register --> validate["Backend validates registration"]
-    validate --> hash["Hash password and save account with USER role"]
-    hash --> login["Enter email and password to sign in"]
-    account -->|"Yes"| login
-    login --> check{"Credentials accepted?"}
-    check -->|"No"| denied["401 - login failed"]
-    check -->|"Yes"| session["Create authenticated server session and cookie"]
-    session --> dashboard["React loads account profile and accessible tickets"]
-    dashboard --> request["Send ticket request with session cookie"]
+    start["Open FixFlow"] --> signIn["Choose sign in"]
+    signIn --> redirect["Spring Boot redirects to Choreo Identity"]
+    redirect --> authenticate{"Provider authenticates user and returns OIDC claims?"}
+    authenticate -->|"No"| denied["Return to frontend with a sign-in error"]
+    authenticate -->|"Yes"| claims["Read subject, email, verified-email flag, name, and roles"]
+    claims --> role{"Recognized FixFlow role present?"}
+    role -->|"No"| rejected["Reject login; no role assigned"]
+    role -->|"Yes"| sync["Synchronize local account by OIDC subject"]
+    sync --> match{"Existing local account has matching email?"}
+    match -->|"Yes, provider verified email"| link["Link OIDC subject to existing account"]
+    match -->|"Yes, email not verified"| linkError["Reject login; verified email is required to link"]
+    match -->|"No"| account["Create local account and save role"]
+    link --> account
+    account --> session["Create server-side session; browser receives HttpOnly cookie"]
+    session --> profile["React loads /api/auth/me and accessible tickets"]
+    profile --> request["Send API request with session cookie"]
     request --> guard["Spring Security checks authentication; writes also require CSRF token"]
-    guard --> role["Controller checks current role when action requires one"]
-    role --> scope["Repository restricts records by ownership or assignment"]
-    scope --> response["Return permitted data or an error"]
+    guard --> access["Controller and repository enforce role and record access"]
+    access --> response["Return permitted data or an error"]
 ```
 
-New registrations are always USER accounts. An existing account is promoted locally using the role setup command. `Principal` identifies the signed-in account; `HttpSession` holds session data such as successful AI previews.
+Accounts are created or linked at first successful OIDC login; users do not register with a local password in the current app. Provider roles map to one local role, with ADMIN taking precedence over TECHNICIAN and USER if multiple recognized roles are present. Existing email accounts are linked only when the provider asserts a verified matching email. `Principal` identifies the signed-in account; `HttpSession` holds session data such as successful AI previews.
 
 ## 3. The normal ticket journey
 
@@ -157,7 +161,9 @@ flowchart TD
     candidates --> any{"Any candidates?"}
     any -->|"No"| noRecords["Return empty result without calling Gemini"]
     any -->|"Yes"| fallback["Keep text matches ready as fallback"]
-    fallback --> python["Send source description and candidate descriptions and repair notes to Python"]
+    fallback --> mode{"Gemini mode available?"}
+    mode -->|"No, including demo mode"| fail["Use text matches and show specific failure reason"]
+    mode -->|"Yes"| python["Send source description and candidate descriptions and repair notes to Python"]
     python --> gemini["Gemini compares meaning and returns IDs plus explanations"]
     gemini --> validate{"Response valid?"}
     validate -->|"Yes"| ranked["At most 5 supplied IDs; no duplicates; valid explanations"]
@@ -177,7 +183,7 @@ Gemini does not search all historical tickets: it ranks a bounded set of up to 2
 | Code | Purpose |
 | --- | --- |
 | `SecurityConfig.java` | Session authentication, CSRF, login, and logout |
-| `AccountService.java` | Account profiles, password handling, and roles |
+| `AccountService.java` | Account profiles, OIDC account synchronization, and roles |
 | `IncidentController.java` | Routes ticket requests, checks roles, coordinates operations |
 | `IncidentRepository.java` | SQL, record visibility, ticket changes, and text search |
 | `Incident.java` | Ticket data returned to React |

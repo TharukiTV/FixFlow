@@ -6,7 +6,7 @@ FixFlow brings maintenance reporting, staff review, technician assignment, and r
 
 Built as a full-stack learning and portfolio project using **React, Spring Boot, PostgreSQL, and Python FastAPI**.
 
-[Architecture diagrams](DIAGRAMS.md) ? [Demo walkthrough](DEMO.md) ? [Learning guide](LEARNING_GUIDE.md)
+[Architecture diagrams](DIAGRAMS.md) | [Demo walkthrough](DEMO.md) | [Learning guide](LEARNING_GUIDE.md)
 
 ## Features
 
@@ -43,6 +43,8 @@ FixFlow uses a layered client-server architecture with a separate AI service:
 
 The frontend does not receive database credentials or the Gemini API key. See the [visual guide](DIAGRAMS.md) for detailed request flows.
 
+For a quick presentation path, see the [demo walkthrough](DEMO.md). The [learning guide](LEARNING_GUIDE.md) explains the main code concepts and where to trace each request.
+
 ## Roles and workflow
 
 | Role | Permissions |
@@ -51,7 +53,7 @@ The frontend does not receive database credentials or the Gemini API key. See th
 | Admin | View all tickets, review classifications, and assign technicians |
 | Technician | View assigned tickets, update their status, record repairs, and search eligible past assignments |
 
-A typical workflow is: **report ? admin review ? assignment ? in progress ? resolved**.
+A typical workflow is: **report -> admin review -> assignment -> in progress -> resolved**.
 
 Resolving requires cause and resolution notes. Technicians can reopen assigned tickets; previous notes are retained. Review and assignment are separate actions, and the workflow is not a strictly enforced sequence.
 

@@ -4,6 +4,18 @@
 
 “FixFlow is a maintenance ticket application. A user reports a problem, an admin reviews and assigns it, and a technician records the repair. Gemini can suggest a category and priority, but a staff member reviews the suggestion. The system also helps technicians find similar repairs in their past assigned tickets.”
 
+See [DIAGRAMS.md](DIAGRAMS.md) for the architecture and detailed request flows. This overview follows the same user-to-admin-to-technician path:
+
+```mermaid
+flowchart LR
+    user["USER reports an issue"] --> review["ADMIN reviews suggestion"]
+    review --> assign["ADMIN assigns technician"]
+    assign --> repair["TECHNICIAN records repair"]
+    repair --> outcome["USER sees outcome"]
+    ai["Optional Gemini suggestion"] -. "staff reviews" .-> review
+    past["Assigned technicians' past fixes"] -. "optional comparison" .-> repair
+```
+
 ## Before presenting
 
 - Start the services using the [README](README.md#run-locally) and open http://localhost:5173.
@@ -84,8 +96,6 @@ For one example, explain: “Submitting a report sends an HTTP request from Reac
 
 **What could come next?** A complete ticket activity history, notifications, or a deliberately designed shared repair knowledge base with appropriate access controls. Describe these as future work, not existing features.
 
-## What has been checked
+## Verification before presenting
 
-The latest similar-fixes change passed backend compilation, frontend build and lint, a browser test using mock responses, and PostgreSQL query checks using temporary test records. The browser test covers results, an empty search, and retrying after an error. SQL checks cover matching and assignment boundaries. These checks do not establish live Gemini availability or replace a complete production security review.
-
-The README lists additional existing test scripts for authentication, roles, analysis, and reviews. State which checks you actually ran when presenting your own results.
+Run the checks listed in the [README verification section](README.md#verification) and report only the checks you actually ran. The browser suite uses mocked API responses; it does not establish live Choreo Identity or Gemini availability. Do not present old test results as evidence for the current checkout.
